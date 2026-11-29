@@ -3,7 +3,7 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Knowledge — Ben Rice</title>
+    <title>Things I've Consumed — Ben Rice</title>
     <link rel="stylesheet" href="/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Krona+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -20,6 +20,11 @@
     .top-nav a{color:#1a1a1a;text-decoration:none;transition:color .25s ease;white-space:nowrap}
     .top-nav a:hover{color:#f97316}
     .top-nav .sep{color:#d1d5db}
+    .consume-filters{display:flex;flex-wrap:wrap;gap:.65rem;margin:0 0 2rem}
+    .consume-filter{appearance:none;border:1px solid #e5e7eb;background:#fff;color:#1a1a1a;border-radius:999px;padding:.55rem .95rem;font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:border-color .25s ease,color .25s ease,background .25s ease}
+    .consume-filter:hover{border-color:#f97316;color:#f97316}
+    .consume-filter[aria-pressed="true"]{background:#1a1a1a;border-color:#1a1a1a;color:#fff}
+    .consume-item[hidden]{display:none}
     @media(max-width:48rem){.site-header{grid-template-columns:1fr;gap:1.25rem}.site-header .logo{justify-self:center}.top-nav{justify-self:center;font-size:.65rem;gap:.7rem}}
     </style>
 </head>
@@ -29,35 +34,43 @@
     <header class="site-header">
     <a href="/index.html" class="logo">bR</a>
     <nav class="top-nav" aria-label="Explore">
-    <a href="/projects/">Things I'm tinkering with</a><span class="sep" aria-hidden="true">/</span><a href="/blog/">Writing to myself</a><span class="sep" aria-hidden="true">/</span><a href="/knowledge/">Knowledge for all</a><span class="sep" aria-hidden="true">/</span><a href="/cool/">Things I find cool</a><span class="sep" aria-hidden="true">/</span><a href="/resume/">Resume</a>
+    <a href="/projects/">Things I'm tinkering with</a><span class="sep" aria-hidden="true">/</span><a href="/blog/">Writing to myself</a><span class="sep" aria-hidden="true">/</span><a href="/knowledge/">Things I've consumed</a><span class="sep" aria-hidden="true">/</span><a href="/cool/">Things I find cool</a><span class="sep" aria-hidden="true">/</span><a href="/resume/">Resume</a>
     </nav>
     </header>
 
     <main class="flex-1">
         <!-- title -->
         <section class="max-w-7xl mx-auto px-6 sm:px-16 md:px-32 pt-16 md:pt-24 pb-12">
-            <p class="reveal font-KronaOne text-orange-500 text-xs md:text-sm tracking-[0.3em] uppercase mb-4">Knowledge for all</p>
-            <h1 class="reveal font-KronaOne text-[clamp(1.75rem,4.5vw,2.75rem)] leading-tight max-w-4xl">What I'm reading, and what I've read.</h1>
+            <p class="reveal font-KronaOne text-orange-500 text-xs md:text-sm tracking-[0.3em] uppercase mb-4">Things I've consumed</p>
+            <h1 class="reveal font-KronaOne text-[clamp(1.75rem,4.5vw,2.75rem)] leading-tight max-w-4xl">Books, food, media, and whatever else stuck with me.</h1>
         </section>
 
-        <!-- reading list -->
+        <!-- consumed list -->
         <section class="max-w-7xl mx-auto px-6 sm:px-16 md:px-32 pb-24">
+            <div class="consume-filters reveal" role="group" aria-label="Filter consumed things">
+                <button class="consume-filter" type="button" data-filter="all" aria-pressed="true">All</button>
+                <button class="consume-filter" type="button" data-filter="books" aria-pressed="false">Books</button>
+                <button class="consume-filter" type="button" data-filter="food" aria-pressed="false">Food</button>
+                <button class="consume-filter" type="button" data-filter="media" aria-pressed="false">Media</button>
+                <button class="consume-filter" type="button" data-filter="etc" aria-pressed="false">Etc.</button>
+            </div>
+
             <!--
-              Row template — copy for each book:
-              <li class="reveal flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-gray-200 py-5">
+              Row templates — copy one and set data-category to books, food, media, or etc:
+              <li class="consume-item reveal flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-gray-200 py-5" data-category="books">
                   <div>
-                      <h2 class="font-medium">Book title</h2>
-                      <p class="text-gray-400 text-sm">Author</p>
+                      <h2 class="font-medium">Title</h2>
+                      <p class="text-gray-400 text-sm">Author / place / creator</p>
                   </div>
-                  <span class="text-xs font-KronaOne uppercase tracking-widest text-orange-500">Reading</span>
+                  <span class="text-xs font-KronaOne uppercase tracking-widest text-orange-500">Finished</span>
               </li>
             -->
-            <ul class="divide-y divide-gray-200">
+            <ul id="consumed-list" class="divide-y divide-gray-200">
             </ul>
 
-            <div class="reveal border border-dashed border-gray-300 rounded-2xl p-12 text-center">
-                <i class="fa-solid fa-book-open text-orange-500 text-2xl mb-4"></i>
-                <p class="text-gray-500">List is empty for now — add what you're reading here.</p>
+            <div id="consumed-empty" class="reveal border border-dashed border-gray-300 rounded-2xl p-12 text-center">
+                <i class="fa-solid fa-layer-group text-orange-500 text-2xl mb-4"></i>
+                <p id="consumed-empty-text" class="text-gray-500">Nothing logged yet — books, meals, media, and the rest will land here.</p>
             </div>
         </section>
     </main>
@@ -73,5 +86,42 @@
     </footer>
 
     <script src="/js/main.js"></script>
+    <script>
+    (function () {
+        var buttons = Array.prototype.slice.call(document.querySelectorAll('.consume-filter'));
+        var items = Array.prototype.slice.call(document.querySelectorAll('.consume-item'));
+        var empty = document.getElementById('consumed-empty');
+        var emptyText = document.getElementById('consumed-empty-text');
+        var emptyMessages = {
+            all: 'Nothing logged yet — books, meals, media, and the rest will land here.',
+            books: 'No books logged yet.',
+            food: 'No meals logged yet.',
+            media: 'No media logged yet.',
+            etc: 'Nothing else logged yet.'
+        };
+
+        function applyFilter(filter) {
+            var visible = 0;
+            buttons.forEach(function (button) {
+                button.setAttribute('aria-pressed', button.dataset.filter === filter ? 'true' : 'false');
+            });
+            items.forEach(function (item) {
+                var show = filter === 'all' || item.dataset.category === filter;
+                item.hidden = !show;
+                if (show) visible += 1;
+            });
+            if (empty) empty.hidden = visible > 0;
+            if (emptyText) emptyText.textContent = emptyMessages[filter] || emptyMessages.all;
+        }
+
+        buttons.forEach(function (button) {
+            button.addEventListener('click', function () {
+                applyFilter(button.dataset.filter);
+            });
+        });
+
+        applyFilter('all');
+    })();
+    </script>
 </body>
 </html>
